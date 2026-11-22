@@ -66,6 +66,14 @@ export default function Hero({ tier = 'completo', onReady, onFps }) {
           <p className="hero-legend" key={act} aria-live="polite">
             {ACTS[act - 1].legend}
           </p>
+          {act === 5 && (
+            <div className="hero-final">
+              <p className="hero-brand">LUSTRO</p>
+              <a className="hero-cta" href="#orcamento">
+                Quero o meu assim
+              </a>
+            </div>
+          )}
           <ol className="hero-acts" aria-label="Etapas da sequência">
             {ACTS.map((item) => (
               <li key={item.id}>

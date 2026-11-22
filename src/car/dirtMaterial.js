@@ -49,7 +49,7 @@ function patch(material) {
         float grime = smoothstep(0.15, 0.55, fbm(vRest * 6.0) * 0.8 + 0.55 * lowness + 0.2);
         float dirtySide = 1.0 - smoothstep(uSweepZ - 0.12, uSweepZ + 0.12, vWorldPos.z);
         float dirty = clamp(grime * dirtySide, 0.0, 1.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.125, 0.085), dirty * 0.92);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.075, 0.055, 0.04), dirty * 0.92);`,
       )
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.95, dirty);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= (1.0 - dirty);')
@@ -64,6 +64,11 @@ function patch(material) {
         totalEmissiveRadiance += vec3(1.0, 0.8, 0.0) * band * 1.6 * step(-5.0, uSweepZ) * step(uSweepZ, 5.0);`,
       );
   };
+  // O mapa de rugosidade do verniz (reduzido na otimização) deixava manchas brancas: carro limpo = verniz liso.
+  if (material.clearcoatRoughnessMap) {
+    material.clearcoatRoughnessMap = null;
+    material.clearcoatRoughness = 0.03;
+  }
   material.customProgramCacheKey = () => 'lustro-dirt';
   material.needsUpdate = true;
 }

@@ -1,10 +1,13 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 import { Environment, MeshReflectorMaterial, useGLTF } from '@react-three/drei';
 import { actState } from '../lib/acts';
 import { cameraFor } from './camera';
 import { createDirt } from './dirtMaterial';
 import { createRig } from './rig';
+import Skeleton from './Skeleton';
+import Sweep from './Sweep';
 
 export const MODEL_URL = '/models/car.glb';
 export const HDR_URL = '/hdr/studio.hdr';
@@ -27,7 +30,12 @@ function Car({ progressRef, onModel }) {
     rig.apply(state);
     dirt.setSweep(state.sweep);
   });
-  return <primitive object={scene} />;
+  return (
+    <>
+      <primitive object={scene} />
+      <Skeleton scene={scene} progressRef={progressRef} />
+    </>
+  );
 }
 
 function CameraRig({ progressRef }) {
@@ -37,6 +45,22 @@ function CameraRig({ progressRef }) {
     camera.lookAt(...target);
   });
   return null;
+}
+
+function Lights({ progressRef }) {
+  const spot = useRef(null);
+  const red = useMemo(() => new THREE.Color('#e10600'), []);
+  const white = useMemo(() => new THREE.Color('#ffffff'), []);
+  useFrame(() => {
+    if (spot.current) spot.current.color.lerpColors(red, white, actState(progressRef?.current ?? 0).assemble);
+  });
+  return (
+    <>
+      <ambientLight intensity={0.15} />
+      <spotLight ref={spot} position={[-6, 2.2, 3]} angle={0.6} penumbra={1} intensity={80} color="#e10600" />
+      <directionalLight position={[4, 6, 3]} intensity={0.6} color="#ffffff" />
+    </>
+  );
 }
 
 function Floor({ tier }) {
@@ -107,15 +131,14 @@ export default function CarScene({ progressRef, tier = 'completo', onReady, onFp
       >
         <color attach="background" args={['#0a0a0a']} />
         <fog attach="fog" args={['#0a0a0a', 9, 24]} />
-        <ambientLight intensity={0.15} />
-        <spotLight position={[-6, 2.2, 3]} angle={0.6} penumbra={1} intensity={80} color="#e10600" />
-        <directionalLight position={[4, 6, 3]} intensity={0.6} color="#ffffff" />
+        <Lights progressRef={progressRef} />
         <Suspense fallback={null}>
           <Environment files={HDR_URL} environmentIntensity={0.5} />
           <Car progressRef={progressRef} onModel={onModel} />
           <CameraRig progressRef={progressRef} />
           <Probe onReady={onReady} onFps={onFps} />
         </Suspense>
+        <Sweep progressRef={progressRef} tier={tier} />
         <Floor tier={tier} />
       </Canvas>
     </div>

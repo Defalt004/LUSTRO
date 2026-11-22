@@ -47,3 +47,9 @@ Comandos: `npm run build`; reiniciar `npm start` (porta 4179) depois de cada bui
 - **Corrigidos (com teste que falhou antes):** redimensionar fora do hero jogava a pessoa ao topo ou ao fim do hero (`Hero.jsx`, agora só dentro do hero e com mudança de largura); foco no primeiro campo com erro do orçamento (`Quote.jsx`); sem JavaScript o hero ocupava 500vh (`_document.jsx`, estilo em `noscript`); `scrollToImmediate` em `motion.js` para mover a rolagem pelo Lenis.
 - **Pendente:** caso de perda de contexto no meio da sequência (ver item 5 do estado atual).
 - **Menores adiados (revisor):** contorno duplicado em Hood/Trunk no `Skeleton.jsx`; cena repintando parada (`frameloop="always"`); `slice` pode partir emoji em `quote.js`; foco após gerar o resumo; `aria-live` com `key` no hero e rótulos dos botões de ato; remover `'unsafe-inline'` de `script-src` no `vercel.json`.
+
+## 22/11/2026 — Correção do deploy na Vercel
+
+- **Erro:** `NEXT_NO_ROUTES_MANIFEST: dist/routes-manifest.json couldn't be found`. Causa: o `vercel.json` tinha `"framework": "nextjs"`, e o preset Next espera o manifesto de rotas, que a exportação estática (`output: 'export'`, `distDir: 'dist'`) não gera. O Confete publica porque não força o preset.
+- **Correção:** `vercel.json` com `"framework": null`, `"buildCommand": "npm run build"` e `"outputDirectory": "dist"` (deploy estático). `engines.node` de `>=22` para `22.x`, para a Vercel não subir de major sozinha (aviso do log).
+- **Verificado:** `rm -rf dist .next && npm run build` compila e exporta; `dist/` sem manifesto, como o do Confete. **Não verificado:** o deploy em si, que só se confirma com um novo push; abrir o endereço público e conferir cabeçalhos antes de declarar publicado.

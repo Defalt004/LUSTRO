@@ -42,4 +42,6 @@ Ver o estado atual no `CONTINUIDADE.md`: licença do modelo, número do WhatsApp
 
 ## Publicação
 
+Na Vercel o site é **estático**: `vercel.json` com `"framework": null`, `buildCommand` e `outputDirectory: dist`. Nunca voltar para `"framework": "nextjs"`: o preset exige `routes-manifest.json`, que a exportação estática não gera (erro `NEXT_NO_ROUTES_MANIFEST`). `engines.node` fica `22.x`.
+
 Só publicar (push na `main`) quando o Nicolas pedir; a Vercel publica sozinha. Hoje não há remoto configurado. Seguir "Publicação" e "Indexação e compartilhamento" do `CLAUDE.md` da raiz e o `docs/seguranca-site04.md`.

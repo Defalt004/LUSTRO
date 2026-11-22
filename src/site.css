@@ -247,3 +247,24 @@ body {
     transition: none;
   }
 }
+
+@media (max-width: 700px) {
+  .hero-legend {
+    bottom: 84px;
+  }
+
+  .hero-final {
+    left: clamp(16px, 4vw, 56px);
+    right: clamp(16px, 4vw, 56px);
+    bottom: 24px;
+    justify-items: stretch;
+  }
+
+  .hero-brand {
+    display: none;
+  }
+
+  .hero-cta {
+    text-align: center;
+  }
+}

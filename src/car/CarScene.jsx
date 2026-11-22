@@ -39,10 +39,16 @@ function Car({ progressRef, onModel }) {
 }
 
 function CameraRig({ progressRef }) {
-  useFrame(({ camera }) => {
-    const { position, target } = cameraFor(actState(progressRef?.current ?? 0));
+  useFrame(({ camera, size, scene }) => {
+    const { position, target } = cameraFor(actState(progressRef?.current ?? 0), size.width / size.height);
     camera.position.set(...position);
     camera.lookAt(...target);
+    // A névoa acompanha a distância da câmera: sem isso o carro some quando ela recua.
+    if (scene.fog) {
+      const distance = Math.hypot(...position);
+      scene.fog.near = distance + 3;
+      scene.fog.far = distance + 18;
+    }
   });
   return null;
 }
@@ -66,7 +72,7 @@ function Lights({ progressRef }) {
 function Floor({ tier }) {
   return (
     <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]}>
-      <planeGeometry args={[40, 40]} />
+      <planeGeometry args={[160, 160]} />
       {tier === 'completo' ? (
         <MeshReflectorMaterial
           color="#050505"

@@ -31,3 +31,13 @@ test('voltar ao estado inicial restaura a câmera (montagem final)', () => {
   const end = cameraFor({ open: 0, explode: 0 });
   assert.deepEqual(end, start);
 });
+
+test('tela estreita (celular em pé) afasta a câmera, com teto, e tela larga não muda nada', () => {
+  const wide = cameraFor({ open: 0, explode: 0 }, 1.6).position;
+  assert.deepEqual(wide, BASE_POSITION);
+  const phone = cameraFor({ open: 0, explode: 0 }, 0.46).position;
+  const ratio = radius(phone) / radius(BASE_POSITION);
+  assert.ok(ratio > 2.3 && ratio <= 2.6001, `fator ${ratio}`);
+  const tiny = cameraFor({ open: 0, explode: 0 }, 0.1).position;
+  assert.ok(radius(tiny) / radius(BASE_POSITION) <= 2.6001);
+});

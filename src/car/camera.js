@@ -5,9 +5,11 @@ export const BASE_TARGET = [0, 0.75, 0];
 const smooth = (t) => t * t * (3 - 2 * t);
 const TURN = 1.05; // rad, ~60°
 
-export function cameraFor({ open, explode }) {
+// `aspect` = largura/altura da tela: em pé (celular) a câmera recua para o carro caber, até 2,6x.
+export function cameraFor({ open, explode }, aspect = 1.6) {
   const theta = TURN * smooth(open);
-  const grow = 1 + 0.8 * smooth(explode);
+  const fit = Math.min(2.6, Math.max(1, 1.5 / aspect));
+  const grow = fit * (1 + 0.8 * smooth(explode));
   const [bx, by, bz] = BASE_POSITION;
   const x = (bx * Math.cos(theta) + bz * Math.sin(theta)) * grow;
   const z = (-bx * Math.sin(theta) + bz * Math.cos(theta)) * grow;

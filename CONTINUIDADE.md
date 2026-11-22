@@ -11,7 +11,8 @@ Site completo e funcionando **localmente**, não publicado. Next 16 (Pages Route
 2. **Número do WhatsApp real** em `src/content.js` (`whatsappNumber` é placeholder `5500000000000`).
 3. **Indexação:** não há `noindex` (como no design). Confirmar que o usuário quer o site fictício no Google.
 4. **Celular real:** a emulação não mede a GPU de verdade; abrir a prévia em um aparelho e conferir fluidez.
-5. Cartão no Notion (adiado a pedido do usuário) e publicação (GitHub + Vercel) só quando pedir.
+5. **Bug conhecido, não resolvido:** se o contexto WebGL cair no meio da sequência (rolagem dentro do hero), a página troca para os quadros estáticos mas a posição de rolagem nem sempre é ajustada (a pessoa pode ficar abaixo dos quadros). O teste `tests-browser/test_review_fixes.py` (caso "I2: ... ato 4") falha por isso. Não depende do Lenis nem do ScrollTrigger sozinhos; o ajuste em `onLost` (`src/Lustro.jsx`) funcionou em medições avulsas e falhou no teste. Caso raro, sem erro nem tela preta.
+6. Cartão no Notion (adiado a pedido do usuário) e publicação (GitHub + Vercel) só quando pedir.
 
 Comandos: `npm run build`; reiniciar `npm start` (porta 4179) depois de cada build. Testes de navegador: `python -P tests-browser/test_<nome>.py` (Playwright instalado no site do usuário do Python, por isso `-P` e não `-I`). Para forçar o nível: `?tier=completo|leve|estatico`. Para regerar `public/frames/*` e `public/share.jpg`: `python -P scripts/capture-frames.py` com o servidor no ar.
 
@@ -40,3 +41,9 @@ Comandos: `npm run build`; reiniciar `npm start` (porta 4179) depois de cada bui
 - **Referências consultadas:** Taste Skill, Transitions.dev (tokens), React Bits (padrões), guia de Mayk Brito (resumo), `../SEGURANCA-WEB.md`.
 - **Testes:** `npm test` 44/44; Playwright em 1440 px e 390 px com toque: sequência 12/12, hero estático 15/15, movimento 11/11, orçamento 8/8; movimento reduzido e sem WebGL cobertos. Capturas conferidas dos cinco atos no desktop e no celular.
 - **Próximo passo:** revisão final do ramo, decisões das pendências acima e, se o usuário pedir, publicação.
+
+## 21/11/2026 — Revisão final do ramo
+
+- **Corrigidos (com teste que falhou antes):** redimensionar fora do hero jogava a pessoa ao topo ou ao fim do hero (`Hero.jsx`, agora só dentro do hero e com mudança de largura); foco no primeiro campo com erro do orçamento (`Quote.jsx`); sem JavaScript o hero ocupava 500vh (`_document.jsx`, estilo em `noscript`); `scrollToImmediate` em `motion.js` para mover a rolagem pelo Lenis.
+- **Pendente:** caso de perda de contexto no meio da sequência (ver item 5 do estado atual).
+- **Menores adiados (revisor):** contorno duplicado em Hood/Trunk no `Skeleton.jsx`; cena repintando parada (`frameloop="always"`); `slice` pode partir emoji em `quote.js`; foco após gerar o resumo; `aria-live` com `key` no hero e rótulos dos botões de ato; remover `'unsafe-inline'` de `script-src` no `vercel.json`.

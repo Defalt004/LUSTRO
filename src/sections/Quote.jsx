@@ -27,8 +27,9 @@ export default function Quote({ whatsappNumber, serviceOptions = [] }) {
     if (!services.length) next.services = 'Escolha pelo menos um serviço.';
     setErrors(next);
     if (Object.keys(next).length) {
-      const first = formRef.current.querySelector('[aria-invalid="true"]') || formRef.current.querySelector('[data-group-error]');
-      if (first && first.focus) first.focus();
+      // O foco vai para o primeiro campo inválido DESTA tentativa; o DOM só muda depois do setErrors.
+      const firstId = next.name ? 'q-name' : next.car ? 'q-car' : 'q-svc-err';
+      requestAnimationFrame(() => document.getElementById(firstId)?.focus());
       return;
     }
     setCopyMsg('');

@@ -18,6 +18,7 @@ import Marquee from './components/Marquee';
 import Cursor from './components/Cursor';
 import {
   startLenis,
+  scrollToImmediate,
   reduceMotion,
   motionAllowed,
   reveal,
@@ -49,7 +50,31 @@ export default function Lustro() {
     // Depois que a pessoa já rolou, trocar o hero por quadros estáticos deslocaria a página.
     setTier(next === 'estatico' && window.scrollY > 80 ? 'leve' : next);
   }, []);
-  const onLost = useCallback(() => setTier('estatico'), []);
+  // Trocar o hero de 500vh pelos quadros muda a altura da página: compensa para a pessoa ficar onde
+  // estava (se estava dentro do hero, vai ao topo dos quadros). O ScrollTrigger restaura a posição
+  // antiga ao desmontar o hero, então o ajuste espera isso e só vale se a pessoa não rolou nesse meio tempo.
+  const onLost = useCallback(() => {
+    const hero = document.getElementById('inicio');
+    const before = hero ? hero.offsetHeight : 0;
+    const top = hero ? hero.offsetTop : 0;
+    const y = window.scrollY;
+    setTier('estatico');
+    // Repete em alguns instantes: a biblioteca de rolagem pode reaplicar a posição antiga depois.
+    // Dentro do hero: se a rolagem ficou além dos quadros estáticos, volta ao topo deles.
+    // Abaixo do hero: só compensa a diferença de altura se a rolagem ainda estiver onde estava.
+    const inside = y <= top + before;
+    [450, 900, 1600].forEach((delay) =>
+      setTimeout(() => {
+        const after = document.getElementById('inicio')?.offsetHeight ?? 0;
+        if (inside) {
+          if (window.scrollY > top + after) scrollToImmediate(top);
+        } else {
+          const target = y - (before - after);
+          if (Math.abs(window.scrollY - y) <= 8 && Math.abs(window.scrollY - target) > 8) scrollToImmediate(target);
+        }
+      }, delay),
+    );
+  }, []);
   const onIntroDone = useCallback(() => {}, []);
 
   useEffect(() => {

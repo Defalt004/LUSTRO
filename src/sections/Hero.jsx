@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ACTS, actState } from '../lib/acts';
+import { scrollToImmediate } from '../lib/motion';
 
 const CarScene = dynamic(() => import('../car/CarScene'), { ssr: false });
 
@@ -75,20 +76,31 @@ function PinnedHero({ tier, onReady, onFps, onLost }) {
       },
     });
     document.body.dataset.act = '1';
-    // Girar ou redimensionar muda a altura da seção. Guarda o progresso do início da rajada
-    // e, depois que o layout assenta, volta à mesma posição proporcional.
+    // Girar ou redimensionar a largura muda a altura da seção. Se a pessoa está DENTRO do hero,
+    // guarda a posição proporcional do início da rajada e volta a ela depois que o layout assenta.
+    // Fora do hero (teclado do celular, barra de endereço, janela redimensionada lendo outra seção)
+    // e em mudanças só de altura não mexe na rolagem.
     let pending = null;
-    let snapshot = 0;
+    let snapshot = null;
+    let lastWidth = window.innerWidth;
     const onResize = () => {
-      if (pending === null) snapshot = progressRef.current;
+      if (pending === null) {
+        const el = section.current;
+        const distance = el ? el.offsetHeight - window.innerHeight : 0;
+        const relative = el ? window.scrollY - el.offsetTop : -1;
+        snapshot = distance > 0 && relative >= 0 && relative <= distance ? relative / distance : null;
+      }
       clearTimeout(pending);
       pending = setTimeout(() => {
         pending = null;
         const el = section.current;
         if (!el) return;
+        const widthChanged = window.innerWidth !== lastWidth;
+        lastWidth = window.innerWidth;
         ScrollTrigger.refresh();
+        if (snapshot === null || !widthChanged) return;
         const distance = el.offsetHeight - window.innerHeight;
-        window.scrollTo(0, el.offsetTop + snapshot * distance);
+        scrollToImmediate(el.offsetTop + snapshot * distance);
       }, 350);
     };
     window.addEventListener('orientationchange', onResize);

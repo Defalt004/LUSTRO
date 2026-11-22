@@ -33,10 +33,20 @@ export const motionAllowed = () =>
   typeof window !== 'undefined' && !reduceMotion() && 'IntersectionObserver' in window;
 
 // Rolagem suave ligada ao ScrollTrigger. Com movimento reduzido não faz nada.
+let activeLenis = null;
+
+// Move a rolagem na hora. Com Lenis ativo precisa passar por ele: ele guarda a posição própria e
+// reaplicaria a antiga por cima de um window.scrollTo nativo.
+export function scrollToImmediate(y) {
+  if (activeLenis) activeLenis.scrollTo(y, { immediate: true, force: true });
+  else window.scrollTo(0, y);
+}
+
 export function startLenis() {
   gsap.registerPlugin(ScrollTrigger);
   if (reduceMotion()) return { destroy() {} };
   const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+  activeLenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   const tick = (time) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);
@@ -44,6 +54,7 @@ export function startLenis() {
   return {
     destroy() {
       gsap.ticker.remove(tick);
+      if (activeLenis === lenis) activeLenis = null;
       lenis.destroy();
     },
   };

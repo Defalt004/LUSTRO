@@ -3,6 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, MeshReflectorMaterial, useGLTF } from '@react-three/drei';
 import { actState } from '../lib/acts';
 import { cameraFor } from './camera';
+import { createDirt } from './dirtMaterial';
 import { createRig } from './rig';
 
 export const MODEL_URL = '/models/car.glb';
@@ -11,6 +12,8 @@ export const HDR_URL = '/hdr/studio.hdr';
 function Car({ progressRef, onModel }) {
   // Draco desligado: o GLB usa Meshopt (já ligado por padrão no drei).
   const { scene } = useGLTF(MODEL_URL, false);
+  // A sujeira guarda posições de repouso: precisa nascer antes de o rig mover qualquer peça.
+  const dirt = useMemo(() => createDirt(scene), [scene]);
   const rig = useMemo(() => createRig(scene), [scene]);
   const last = useRef(-1);
   useEffect(() => {
@@ -20,7 +23,9 @@ function Car({ progressRef, onModel }) {
     const progress = progressRef?.current ?? 0;
     if (progress === last.current) return;
     last.current = progress;
-    rig.apply(actState(progress));
+    const state = actState(progress);
+    rig.apply(state);
+    dirt.setSweep(state.sweep);
   });
   return <primitive object={scene} />;
 }

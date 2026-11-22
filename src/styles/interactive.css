@@ -1,0 +1,557 @@
+/* Antes/depois, demo de vitrificação e orçamento. Mobile-first. Só transform/opacity animam. */
+
+.ba,
+.vit,
+.quote {
+  --i-bg: var(--preto, #0a0a0a);
+  --i-red: var(--vermelho, #e10600);
+  --i-yellow: var(--amarelo, #ffcc00);
+  --i-ink: #f4f4f2;
+  --i-mute: #a9a9a4;
+  --i-line: rgba(255, 255, 255, 0.16);
+  --i-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quote [hidden],
+.vit [hidden] {
+  display: none !important;
+}
+
+/* ---------- Antes e depois ---------- */
+.ba {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #111;
+  border: 1px solid var(--i-line);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ew-resize;
+}
+
+.ba__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.ba__layer--before {
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+
+.ba__layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.ba__fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.ba__fallback--before {
+  background: radial-gradient(120% 80% at 30% 20%, #3b3a37, #141413 70%), #141413;
+}
+
+.ba__fallback--after {
+  background: radial-gradient(120% 80% at 70% 20%, #2a2a2e, #050505 70%), #050505;
+}
+
+.ba__tag {
+  position: absolute;
+  top: 14px;
+  padding: 6px 10px;
+  font: 600 0.75rem/1 var(--font-text, system-ui, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--i-ink);
+  background: rgba(10, 10, 10, 0.72);
+}
+
+.ba__tag--before {
+  left: 14px;
+  border-left: 3px solid var(--i-yellow);
+}
+
+.ba__tag--after {
+  right: 14px;
+  border-right: 3px solid var(--i-red);
+}
+
+.ba__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--i-yellow);
+  pointer-events: none;
+}
+
+.ba__handle {
+  position: absolute;
+  top: 50%;
+  left: var(--pos);
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #0a0a0a;
+  background: var(--i-yellow);
+  box-shadow: 0 0 0 4px rgba(10, 10, 10, 0.55);
+  cursor: grab;
+  transition: transform 0.25s var(--i-ease);
+}
+
+.ba:active .ba__handle {
+  transform: scale(1.08);
+  cursor: grabbing;
+}
+
+.ba__handle:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---------- Vitrificação ---------- */
+.vit {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.vit__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #050506;
+  border: 1px solid var(--i-line);
+}
+
+.vit__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vit__bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.vit__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 18px 0 12px;
+  font: 600 1rem/1 var(--font-text, system-ui, sans-serif);
+  color: var(--i-ink);
+  background: transparent;
+  border: 1px solid var(--i-line);
+  cursor: pointer;
+  align-self: flex-start;
+  transition: border-color 0.25s var(--i-ease), transform 0.25s var(--i-ease);
+}
+
+.vit__toggle:hover {
+  border-color: var(--i-yellow);
+}
+
+.vit__toggle:active {
+  transform: scale(0.98);
+}
+
+.vit__toggle:focus-visible {
+  outline: 3px solid var(--i-yellow);
+  outline-offset: 3px;
+}
+
+.vit__switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: #3a3a3a;
+  flex: none;
+}
+
+.vit__switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--i-ink);
+  transition: transform 0.25s var(--i-ease);
+}
+
+.vit__toggle[aria-pressed='true'] .vit__switch {
+  background: var(--i-red);
+}
+
+.vit__toggle[aria-pressed='true'] .vit__switch::after {
+  transform: translateX(18px);
+}
+
+.vit__note {
+  margin: 0;
+  color: var(--i-mute);
+  font: 400 1rem/1.5 var(--font-text, system-ui, sans-serif);
+}
+
+/* ---------- Orçamento ---------- */
+.quote {
+  padding: 64px 20px;
+  color: var(--i-ink);
+  background: var(--i-bg);
+}
+
+.quote__inner {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.quote__title {
+  margin: 0 0 8px;
+  font: 700 clamp(2rem, 8vw, 3.5rem) / 1 var(--font-display, var(--font-text, system-ui, sans-serif));
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.quote__lead {
+  margin: 0 0 32px;
+  color: var(--i-mute);
+  font: 400 1.0625rem/1.5 var(--font-text, system-ui, sans-serif);
+}
+
+.quote__form {
+  display: grid;
+  gap: 22px;
+}
+
+.quote__field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quote__field label,
+.quote__field legend {
+  padding: 0;
+  font: 600 0.875rem/1.2 var(--font-text, system-ui, sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--i-ink);
+}
+
+.quote__field input[type='text'],
+.quote__field input[type='date'] {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  font: 400 1rem/1 var(--font-text, system-ui, sans-serif);
+  color: var(--i-ink);
+  background: #141414;
+  border: 1px solid var(--i-line);
+  border-radius: 0;
+  color-scheme: dark;
+  transition: border-color 0.25s var(--i-ease);
+}
+
+.quote__field input:focus-visible {
+  outline: 3px solid var(--i-yellow);
+  outline-offset: 2px;
+  border-color: var(--i-yellow);
+}
+
+.quote__field input[aria-invalid='true'] {
+  border-color: var(--i-red);
+}
+
+.quote__error {
+  margin: 0;
+  color: #ff6b63;
+  font: 600 0.9375rem/1.4 var(--font-text, system-ui, sans-serif);
+}
+
+.quote__error:focus-visible {
+  outline: 3px solid var(--i-yellow);
+  outline-offset: 2px;
+}
+
+.quote__checks {
+  display: grid;
+  gap: 10px;
+}
+
+.quote__check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  font: 400 1rem/1.3 var(--font-text, system-ui, sans-serif);
+  text-transform: none;
+  letter-spacing: 0;
+  background: #141414;
+  border: 1px solid var(--i-line);
+  cursor: pointer;
+  transition: border-color 0.25s var(--i-ease);
+}
+
+.quote__field .quote__check {
+  font-weight: 400;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.quote__check:hover {
+  border-color: var(--i-yellow);
+}
+
+.quote__check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.quote__box {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--i-mute);
+  transition: background-color 0.25s var(--i-ease), border-color 0.25s var(--i-ease);
+}
+
+.quote__box svg path {
+  fill: none;
+  stroke: #0a0a0a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.25s var(--i-ease) 0.1s;
+}
+
+.quote__check input:checked ~ .quote__box {
+  background: var(--i-yellow);
+  border-color: var(--i-yellow);
+}
+
+.quote__check input:checked ~ .quote__box svg path {
+  stroke-dashoffset: 0;
+}
+
+.quote__check:has(input:focus-visible) {
+  outline: 3px solid var(--i-yellow);
+  outline-offset: 2px;
+}
+
+.quote__submit,
+.quote__wa,
+.quote__ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 24px;
+  font: 700 1rem/1 var(--font-text, system-ui, sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 2px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  transition: transform 0.25s var(--i-ease), background-color 0.25s var(--i-ease), border-color 0.25s var(--i-ease);
+}
+
+.quote__submit,
+.quote__wa {
+  color: #fff;
+  background: var(--i-red);
+}
+
+.quote__submit:hover,
+.quote__wa:hover {
+  transform: translateY(-2px);
+}
+
+.quote__submit:active,
+.quote__wa:active,
+.quote__ghost:active {
+  transform: scale(0.98);
+}
+
+.quote__ghost {
+  color: var(--i-ink);
+  background: transparent;
+  border-color: var(--i-line);
+}
+
+.quote__ghost:hover {
+  border-color: var(--i-yellow);
+}
+
+.quote__submit:focus-visible,
+.quote__wa:focus-visible,
+.quote__ghost:focus-visible {
+  outline: 3px solid var(--i-yellow);
+  outline-offset: 3px;
+}
+
+.quote__card {
+  display: grid;
+  gap: 16px;
+  padding: 24px 20px;
+  background: #141414;
+  border: 1px solid var(--i-line);
+  border-left: 4px solid var(--i-yellow);
+  animation: quote-in 0.4s var(--i-ease) both;
+}
+
+@keyframes quote-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.quote__ok circle,
+.quote__ok path {
+  fill: none;
+  stroke: var(--i-yellow);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: quote-draw 0.5s var(--i-ease) 0.1s forwards;
+}
+
+.quote__ok path {
+  animation-delay: 0.4s;
+}
+
+@keyframes quote-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.quote__done {
+  margin: 0;
+  font: 700 1.25rem/1.2 var(--font-text, system-ui, sans-serif);
+}
+
+.quote__summary {
+  margin: 0;
+  padding: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 0.9375rem/1.6 var(--font-text, system-ui, sans-serif);
+  color: var(--i-ink);
+  background: #0a0a0a;
+  border: 1px solid var(--i-line);
+}
+
+.quote__actions {
+  display: grid;
+  gap: 10px;
+}
+
+.quote__copy-msg {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--i-mute);
+  font: 400 0.9375rem/1.4 var(--font-text, system-ui, sans-serif);
+}
+
+@media (min-width: 768px) {
+  .ba {
+    aspect-ratio: 16 / 9;
+  }
+
+  .vit__stage {
+    aspect-ratio: 16 / 7;
+  }
+
+  .vit__bar {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .quote {
+    padding: 112px 40px;
+  }
+
+  .quote__checks {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .quote__actions {
+    grid-template-columns: auto auto auto;
+    justify-content: start;
+  }
+
+  .quote__card {
+    padding: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ba__handle,
+  .vit__toggle,
+  .vit__switch::after,
+  .quote__box,
+  .quote__box svg path,
+  .quote__submit,
+  .quote__wa,
+  .quote__ghost,
+  .quote__field input {
+    transition: none;
+  }
+
+  .quote__card {
+    animation: none;
+  }
+
+  .quote__ok circle,
+  .quote__ok path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

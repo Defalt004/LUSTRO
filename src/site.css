@@ -1,0 +1,12 @@
+:root {
+  --preto: #0a0a0a;
+  --vermelho: #e10600;
+  --amarelo: #ffcc00;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--preto);
+  color: #f4f1ea;
+}

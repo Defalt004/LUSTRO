@@ -139,7 +139,7 @@ export default function Quote({ whatsappNumber, serviceOptions = [] }) {
             <input id="q-date" name="date" type="date" min={min} autoComplete="off" />
           </div>
 
-          <button type="submit" className="quote__submit">
+          <button type="submit" className="quote__submit" data-magnetic>
             Gerar resumo
           </button>
         </form>

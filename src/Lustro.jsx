@@ -10,7 +10,19 @@ import Faq from './sections/Faq';
 import Quote from './sections/Quote';
 import Footer from './sections/Footer';
 import { services, whatsappNumber } from './content';
-import { startLenis } from './lib/motion';
+import Header from './components/Header';
+import Marquee from './components/Marquee';
+import Cursor from './components/Cursor';
+import {
+  startLenis,
+  motionAllowed,
+  reveal,
+  counters,
+  curtains,
+  processLine,
+  footerRise,
+  magnetic,
+} from './lib/motion';
 
 export default function Lustro() {
   useEffect(() => {
@@ -18,10 +30,23 @@ export default function Lustro() {
     return () => lenis.destroy();
   }, []);
 
+  useEffect(() => {
+    if (!motionAllowed()) return undefined;
+    document.documentElement.dataset.motion = '';
+    const stops = [reveal(), counters(), curtains(), processLine(), footerRise(), magnetic()];
+    return () => {
+      stops.forEach((stop) => stop());
+      delete document.documentElement.dataset.motion;
+    };
+  }, []);
+
   return (
     <>
       <main>
         <Hero tier="completo" />
+        <Header />
+        <Cursor />
+        <Marquee />
         <Services />
         <section id="antes-depois" className="secao" aria-labelledby="antes-depois-titulo">
           <div className="container">

@@ -85,10 +85,11 @@ function PinnedHero({ tier, onReady, onFps, onLost }) {
     let lastWidth = window.innerWidth;
     const onResize = () => {
       if (pending === null) {
+        // O progresso guardado vem do layout antigo (o evento de resize chega depois do novo).
         const el = section.current;
-        const distance = el ? el.offsetHeight - window.innerHeight : 0;
-        const relative = el ? window.scrollY - el.offsetTop : -1;
-        snapshot = distance > 0 && relative >= 0 && relative <= distance ? relative / distance : null;
+        const progress = progressRef.current;
+        const inside = el && progress > 0 && progress < 1 && window.scrollY <= el.offsetTop + el.offsetHeight;
+        snapshot = inside ? progress : null;
       }
       clearTimeout(pending);
       pending = setTimeout(() => {

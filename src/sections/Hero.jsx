@@ -52,6 +52,14 @@ function PinnedHero({ tier, onReady, onFps, onLost }) {
   const [act, setAct] = useState(1);
   const [ready, setReady] = useState(false);
 
+  // Aquece o cache com os quadros estáticos: se o WebGL cair, a troca para eles é imediata.
+  useEffect(() => {
+    [FRAMES.explodido, FRAMES.limpo].forEach((src) => {
+      const image = new Image();
+      image.src = src;
+    });
+  }, []);
+
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const trigger = ScrollTrigger.create({

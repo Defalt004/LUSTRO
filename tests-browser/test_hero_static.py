@@ -67,7 +67,13 @@ def test_contexto_perdido(browser):
     page.wait_for_timeout(1500)
     check("contexto perdido: começa com canvas e sem hero estático", estado(page)["canvas"] >= 1 and estado(page)["estatico"] == 0)
     page.evaluate("document.querySelector('[data-car-scene] canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true }))")
-    page.wait_for_timeout(1500)
+    try:
+        page.wait_for_function(
+            "[...document.querySelectorAll('[data-hero-static] img')].filter((i) => i.naturalWidth > 0).length === 3",
+            timeout=10000,
+        )
+    except Exception:
+        pass
     e = estado(page)
     check("contexto perdido: troca para os quadros estáticos", e["estatico"] == 1 and e["carregadas"] == 3, str(e))
     check("contexto perdido: sem erro de página", not errors, str(errors))

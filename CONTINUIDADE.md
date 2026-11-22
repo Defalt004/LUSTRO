@@ -4,7 +4,16 @@ Cartão no Notion: ainda não criado.
 
 ## Estado atual
 
-Fase de design. Nenhum código, dependência ou repositório Git criado. O design completo está em `docs/superpowers/specs/2026-11-21-site04-estetica-automotiva-design.md` e aguarda aprovação do usuário.
+Site completo e funcionando **localmente**, não publicado. Next 16 (Pages Router, exportação estática) + React Three Fiber. O hero tem a BMW M4 (pasta `BMW/`, fora do Git) em cinco atos controlados pela rolagem (sujo → abre → explode com esqueleto → faixa de limpeza → monta limpo), três níveis por aparelho (completo, leve, estático) e abertura com contador. Abaixo do hero: serviços, antes e depois, processo, demo de vitrificação, pacotes, números, dúvidas, orçamento pelo WhatsApp e rodapé, com animações de descida. `npm test` (44 testes de lógica) e `tests-browser/` (Playwright: sequência, hero estático, movimento, orçamento) passam.
+
+**Pendências para o usuário decidir antes de publicar:**
+1. **Licença do modelo da BMW: CC-BY-NC-4.0 (uso não comercial).** O design exigia CC-BY ou CC0. Confirmar se um portfólio que divulga serviços conta como uso comercial; se sim, trocar o GLB (a tabela `src/car/explode.config.js` e `scripts/split-model.mjs` ajudam a adaptar outro modelo).
+2. **Número do WhatsApp real** em `src/content.js` (`whatsappNumber` é placeholder `5500000000000`).
+3. **Indexação:** não há `noindex` (como no design). Confirmar que o usuário quer o site fictício no Google.
+4. **Celular real:** a emulação não mede a GPU de verdade; abrir a prévia em um aparelho e conferir fluidez.
+5. Cartão no Notion (adiado a pedido do usuário) e publicação (GitHub + Vercel) só quando pedir.
+
+Comandos: `npm run build`; reiniciar `npm start` (porta 4179) depois de cada build. Testes de navegador: `python -P tests-browser/test_<nome>.py` (Playwright instalado no site do usuário do Python, por isso `-P` e não `-I`). Para forçar o nível: `?tier=completo|leve|estatico`. Para regerar `public/frames/*` e `public/share.jpg`: `python -P scripts/capture-frames.py` com o servidor no ar.
 
 ## 21/11/2026 — Brainstorming e design do site 04
 
@@ -22,3 +31,12 @@ Fase de design. Nenhum código, dependência ou repositório Git criado. O desig
 - **Sem Notion por enquanto**, a pedido do usuário.
 - **Carro mudou para a BMW M4 Competition 2021** (pasta `BMW/`, ignorada pelo Git). Autor Ricy, Sketchfab, licença **CC-BY-NC-4.0**. A especificação pedia CC-BY ou CC0: licença NC proíbe uso comercial. Decisão do usuário a tomar antes de publicar; o código deixa o modelo trocável (`PARTS`).
 - **`npm audit`:** 4 avisos moderados (glob/minimatch) só em `@gltf-transform/cli`, ferramenta de desenvolvimento que não vai para `dist/`.
+
+## 21/11/2026 — Implementação (plano `docs/superpowers/plans/2026-11-21-site04-lustro.md`)
+
+- **Objetivo:** construir o site conforme o design aprovado, com o carro trocado para a BMW M4 Competition 2021.
+- **Decisões (e motivos):** carro por `createRig` (matrizes de partida + estado puro) para a rolagem ser reversível; faixa de limpeza em z do mundo, sujeira com posição de repouso (`restPos`) para não nadar na explosão; sem bloom (exigiria dependência fora do plano); `?tier=` para forçar o nível, porque o WebGL por software mede poucos fps; rebaixar para estático só com a pessoa no topo (evita salto de layout); mapa de rugosidade do verniz removido (manchas brancas); câmera e névoa em função do estado e da proporção da tela.
+- **Arquivos principais:** `src/car/` (cena, rig, câmera, sujeira, esqueleto, faixa), `src/lib/` (acts, tier, quote, motion, useTier), `src/sections/`, `src/components/`, `src/styles/`, `scripts/` (serve, inspect-model, split-model, capture-frames), `tests/`, `tests-browser/`, `docs/modelo-bmw-analise.md`, `docs/seguranca-site04.md`.
+- **Referências consultadas:** Taste Skill, Transitions.dev (tokens), React Bits (padrões), guia de Mayk Brito (resumo), `../SEGURANCA-WEB.md`.
+- **Testes:** `npm test` 44/44; Playwright em 1440 px e 390 px com toque: sequência 12/12, hero estático 15/15, movimento 11/11, orçamento 8/8; movimento reduzido e sem WebGL cobertos. Capturas conferidas dos cinco atos no desktop e no celular.
+- **Próximo passo:** revisão final do ramo, decisões das pendências acima e, se o usuário pedir, publicação.

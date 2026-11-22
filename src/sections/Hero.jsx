@@ -6,10 +6,51 @@ import { ACTS, actState } from '../lib/acts';
 
 const CarScene = dynamic(() => import('../car/CarScene'), { ssr: false });
 
-export default function Hero({ tier = 'completo', onReady, onFps }) {
+export const FRAMES = {
+  sujo: '/frames/sujo.webp',
+  explodido: '/frames/explodido.webp',
+  limpo: '/frames/limpo.webp',
+};
+
+const TITLE = 'LUSTRO — o carro volta como saiu da fábrica';
+
+// Versão sem WebGL ou com movimento reduzido: três quadros da própria cena, sem trava de rolagem.
+function StaticHero() {
+  const quadros = [
+    { src: FRAMES.sujo, legenda: ACTS[0].legend, alt: 'BMW M4 coberto de lama e poeira, antes do serviço' },
+    {
+      src: FRAMES.explodido,
+      legenda: ACTS[2].legend,
+      alt: 'O mesmo carro desmontado em vista explodida, com o esqueleto em linhas vermelhas',
+    },
+    { src: FRAMES.limpo, legenda: ACTS[4].legend, alt: 'O carro montado de novo, limpo e brilhando' },
+  ];
+  return (
+    <section className="hero-static" id="inicio" data-hero-static>
+      <h1 className="hero-title" data-visible="true">
+        {TITLE}
+      </h1>
+      <ol className="hero-static-frames">
+        {quadros.map((q) => (
+          <li key={q.src}>
+            <img src={q.src} alt={q.alt} width="1280" height="720" loading="eager" />
+            <p>{q.legenda}</p>
+          </li>
+        ))}
+      </ol>
+      <a className="hero-cta" href="#orcamento">
+        Quero o meu assim
+      </a>
+    </section>
+  );
+}
+
+// `tier` nulo = ainda decidindo (e HTML sem JavaScript): mostra só a imagem de capa.
+function PinnedHero({ tier, onReady, onFps, onLost }) {
   const section = useRef(null);
   const progressRef = useRef(0);
   const [act, setAct] = useState(1);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -58,14 +99,27 @@ export default function Hero({ tier = 'completo', onReady, onFps }) {
     window.scrollTo({ top: el.offsetTop + ACTS[target - 1].from * distance + 2, behavior: 'smooth' });
   };
 
+  const handleReady = () => {
+    setReady(true);
+    onReady?.();
+  };
+
   return (
     <section ref={section} className="hero" id="inicio" data-hero>
       <div className="hero-stick">
-        <CarScene progressRef={progressRef} tier={tier} onReady={onReady} onFps={onFps} />
+        <img className="hero-poster" src={FRAMES.sujo} alt="" data-ready={ready ? '' : undefined} />
+        {tier && (
+          <CarScene progressRef={progressRef} tier={tier} onReady={handleReady} onFps={onFps} onLost={onLost} />
+        )}
         <div className="hero-ui">
+          <h1 className="hero-title" data-visible={act === 1 ? 'true' : 'false'}>
+            {TITLE}
+          </h1>
           <p className="hero-legend" key={act} aria-live="polite">
             {ACTS[act - 1].legend}
           </p>
+          {act === 1 && <p className="hero-hint">Role para começar</p>}
+          {!ready && tier && <p className="hero-loading">Carregando o carro…</p>}
           {act === 5 && (
             <div className="hero-final">
               <p className="hero-brand">LUSTRO</p>
@@ -91,4 +145,9 @@ export default function Hero({ tier = 'completo', onReady, onFps }) {
       </div>
     </section>
   );
+}
+
+export default function Hero({ tier = null, onReady, onFps, onLost }) {
+  if (tier === 'estatico') return <StaticHero />;
+  return <PinnedHero tier={tier} onReady={onReady} onFps={onFps} onLost={onLost} />;
 }

@@ -3,7 +3,7 @@ Rodar: python -P tests-browser/test_sequence.py"""
 import sys
 from playwright.sync_api import sync_playwright
 
-URL = "http://127.0.0.1:4179/"
+URL = "http://127.0.0.1:4179/?tier=completo"
 ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 failures = []
 

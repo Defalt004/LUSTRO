@@ -58,7 +58,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=ARGS)
     context = browser.new_context(viewport={"width": 1280, "height": 720}, device_scale_factor=1)
     page = context.new_page()
-    page.goto("http://127.0.0.1:4179/", wait_until="networkidle")
+    page.goto("http://127.0.0.1:4179/?tier=completo", wait_until="networkidle")
     page.add_style_tag(content=HIDE)
     page.wait_for_timeout(3000)
     dirty = grab(page, 0.0)

@@ -15,7 +15,7 @@ with sync_playwright() as p:
     logs = []
     page.on("console", lambda m: logs.append(f"[{m.type}] {m.text}"))
     page.on("pageerror", lambda e: logs.append(f"[pageerror] {e}"))
-    page.goto("http://127.0.0.1:4179/", wait_until="networkidle")
+    page.goto("http://127.0.0.1:4179/?tier=completo", wait_until="networkidle")
     if scroll:
         page.evaluate(f"window.scrollTo(0, {scroll})")
     page.wait_for_timeout(int(wait * 1000))

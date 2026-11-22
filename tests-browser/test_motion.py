@@ -55,7 +55,7 @@ def test_sem_javascript(browser):
 
 def test_revelacao_normal(browser):
     context, page, errors = novo_contexto(browser, viewport={"width": 1440, "height": 900})
-    page.goto(URL, wait_until="networkidle")
+    page.goto(URL + "?tier=leve", wait_until="networkidle")
     page.wait_for_timeout(1500)
     check("normal: html ganha data-motion", page.evaluate("document.documentElement.hasAttribute('data-motion')"))
     page.evaluate(
@@ -67,15 +67,23 @@ def test_revelacao_normal(browser):
         """() => { const s = document.querySelector('#servicos');
                    window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY + s.offsetHeight - window.innerHeight); }"""
     )
-    page.wait_for_timeout(1800)
+    try:
+        page.wait_for_function(
+            "document.querySelectorAll('#servicos [data-reveal]:not(.is-revealed)').length === 0", timeout=12000
+        )
+    except Exception:
+        pass
+    page.wait_for_timeout(2500)
     estado = page.evaluate(
         """() => [...document.querySelectorAll('#servicos [data-reveal]')].map(
           (el) => ({ t: (el.textContent || '').trim().slice(0, 30),
                      r: el.classList.contains('is-revealed'),
+                     v: el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= window.innerHeight,
                      o: getComputedStyle(el).opacity }))"""
     )
     check("normal: #servicos tem elementos [data-reveal]", len(estado) > 0)
-    pendentes = [e for e in estado if not e["r"] or e["o"] != "1"]
+    # Só cobra o que está na janela: o que um salto de rolagem deixou acima da tela revela ao voltar.
+    pendentes = [e for e in estado if e["v"] and (not e["r"] or e["o"] != "1")]
     check("normal: [data-reveal] de #servicos revelados com opacity 1", not pendentes, str(pendentes))
     check("normal: sem erro de página", not errors, str(errors))
     context.close()

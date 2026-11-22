@@ -105,7 +105,7 @@ function Probe({ onReady, onFps }) {
   return null;
 }
 
-export default function CarScene({ progressRef, tier = 'completo', onReady, onFps, onModel }) {
+export default function CarScene({ progressRef, tier = 'completo', onReady, onFps, onModel, onLost }) {
   const wrapper = useRef(null);
   const [visible, setVisible] = useState(true);
 
@@ -128,6 +128,12 @@ export default function CarScene({ progressRef, tier = 'completo', onReady, onFp
         dpr={dpr}
         camera={{ position: [5.5, 1.7, 6.8], fov: 35, near: 0.1, far: 80 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener('webglcontextlost', (event) => {
+            event.preventDefault();
+            onLost?.();
+          });
+        }}
       >
         <color attach="background" args={['#0a0a0a']} />
         <fog attach="fog" args={['#0a0a0a', 9, 24]} />

@@ -1,15 +1,17 @@
-import dynamic from 'next/dynamic';
-import { useRef } from 'react';
-
-const CarScene = dynamic(() => import('./car/CarScene'), { ssr: false });
+import { useEffect } from 'react';
+import Hero from './sections/Hero';
+import { startLenis } from './lib/motion';
 
 export default function Lustro() {
-  const progressRef = useRef(0);
+  useEffect(() => {
+    const lenis = startLenis();
+    return () => lenis.destroy();
+  }, []);
+
   return (
     <main>
-      <section style={{ position: 'relative', height: '100vh' }}>
-        <CarScene progressRef={progressRef} tier="completo" />
-      </section>
+      <Hero tier="completo" />
+      <section style={{ height: '100vh' }} aria-hidden="true" />
     </main>
   );
 }

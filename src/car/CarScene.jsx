@@ -1,17 +1,37 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, MeshReflectorMaterial, useGLTF } from '@react-three/drei';
+import { actState } from '../lib/acts';
+import { cameraFor } from './camera';
+import { createRig } from './rig';
 
 export const MODEL_URL = '/models/car.glb';
 export const HDR_URL = '/hdr/studio.hdr';
 
-function Car({ onModel }) {
+function Car({ progressRef, onModel }) {
   // Draco desligado: o GLB usa Meshopt (já ligado por padrão no drei).
   const { scene } = useGLTF(MODEL_URL, false);
+  const rig = useMemo(() => createRig(scene), [scene]);
+  const last = useRef(-1);
   useEffect(() => {
     onModel?.(scene);
   }, [scene, onModel]);
+  useFrame(() => {
+    const progress = progressRef?.current ?? 0;
+    if (progress === last.current) return;
+    last.current = progress;
+    rig.apply(actState(progress));
+  });
   return <primitive object={scene} />;
+}
+
+function CameraRig({ progressRef }) {
+  useFrame(({ camera }) => {
+    const { position, target } = cameraFor(actState(progressRef?.current ?? 0));
+    camera.position.set(...position);
+    camera.lookAt(...target);
+  });
+  return null;
 }
 
 function Floor({ tier }) {
@@ -79,7 +99,6 @@ export default function CarScene({ progressRef, tier = 'completo', onReady, onFp
         dpr={dpr}
         camera={{ position: [5.5, 1.7, 6.8], fov: 35, near: 0.1, far: 80 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
-        onCreated={({ camera }) => camera.lookAt(0, 0.75, 0)}
       >
         <color attach="background" args={['#0a0a0a']} />
         <fog attach="fog" args={['#0a0a0a', 9, 24]} />
@@ -88,7 +107,8 @@ export default function CarScene({ progressRef, tier = 'completo', onReady, onFp
         <directionalLight position={[4, 6, 3]} intensity={0.6} color="#ffffff" />
         <Suspense fallback={null}>
           <Environment files={HDR_URL} environmentIntensity={0.5} />
-          <Car onModel={onModel} />
+          <Car progressRef={progressRef} onModel={onModel} />
+          <CameraRig progressRef={progressRef} />
           <Probe onReady={onReady} onFps={onFps} />
         </Suspense>
         <Floor tier={tier} />

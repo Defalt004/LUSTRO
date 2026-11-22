@@ -10,3 +10,63 @@ body {
   background: var(--preto);
   color: #f4f1ea;
 }
+
+.hero {
+  position: relative;
+  height: 500vh;
+}
+
+.hero-stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.hero-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-legend {
+  position: absolute;
+  left: clamp(16px, 4vw, 56px);
+  bottom: clamp(24px, 6vh, 64px);
+  margin: 0;
+  max-width: 14ch;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.hero-acts {
+  position: absolute;
+  right: clamp(12px, 3vw, 40px);
+  top: 50%;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+
+.hero-acts button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.hero-acts button[aria-current='step'] {
+  border-color: var(--amarelo);
+  background: var(--amarelo);
+  color: var(--preto);
+}

@@ -44,4 +44,4 @@ Ver o estado atual no `CONTINUIDADE.md`: licença do modelo, número do WhatsApp
 
 Na Vercel o site é **estático**: `vercel.json` com `"framework": null`, `buildCommand` e `outputDirectory: dist`. Nunca voltar para `"framework": "nextjs"`: o preset exige `routes-manifest.json`, que a exportação estática não gera (erro `NEXT_NO_ROUTES_MANIFEST`). `engines.node` fica `22.x`.
 
-Só publicar (push na `main`) quando o Nicolas pedir; a Vercel publica sozinha. Hoje não há remoto configurado. Seguir "Publicação" e "Indexação e compartilhamento" do `CLAUDE.md` da raiz e o `docs/seguranca-site04.md`.
+Só publicar (push na `main`) quando o Nicolas pedir; a Vercel publica sozinha. O remoto `origin` é [Defalt004/LUSTRO](https://github.com/Defalt004/LUSTRO) e o [site em produção](https://lustro-seven.vercel.app/) está no projeto `lustro` da Vercel. Confira o commit da `main` nos logs ao republicar. Seguir "Publicação" e "Indexação e compartilhamento" do `CLAUDE.md` da raiz e o `docs/seguranca-site04.md`.

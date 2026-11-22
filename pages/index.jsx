@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import Lustro from '../src/Lustro';
 
-export const siteUrl = 'https://site04-lustro.vercel.app';
+export const siteUrl = 'https://lustro-seven.vercel.app';
 
 const title = 'LUSTRO — Estética Automotiva';
 const description =

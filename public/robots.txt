@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://site04-lustro.vercel.app/sitemap.xml
+Sitemap: https://lustro-seven.vercel.app/sitemap.xml

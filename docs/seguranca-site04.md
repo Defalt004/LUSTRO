@@ -27,7 +27,7 @@ Revisão conforme `../SEGURANCA-WEB.md` e o guia de Mayk Brito. O guia é voltad
 
 ## Pendências de verificação após o deploy
 
-- Conferir os cabeçalhos reais na Vercel (`curl -I https://site04-lustro.vercel.app/`), inclusive o `Cache-Control` das pastas estáticas.
+- Conferir os cabeçalhos reais na Vercel (`curl -I https://lustro-seven.vercel.app/`), inclusive o `Cache-Control` das pastas estáticas.
 - Abrir o site em 390 px e 1440 px com o console aberto: nenhuma violação de CSP (modelo, HDR, fontes, decodificador, workers).
 - Buscar segredos em `dist/` (`api_key`, `secret`, `token`) e confirmar ausência de `.map`.
 - `npm audit`: 4 avisos moderados, todos em `@gltf-transform/cli`, ferramenta de desenvolvimento usada só para otimizar o modelo; não vai para `dist/`. Reavaliar ao atualizar.

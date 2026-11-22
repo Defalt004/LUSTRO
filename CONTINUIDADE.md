@@ -4,15 +4,15 @@ Cartão no Notion: ainda não criado.
 
 ## Estado atual
 
-Site completo e funcionando **localmente**, não publicado. Next 16 (Pages Router, exportação estática) + React Three Fiber. O hero tem a BMW M4 (pasta `BMW/`, fora do Git) em cinco atos controlados pela rolagem (sujo → abre → explode com esqueleto → faixa de limpeza → monta limpo), três níveis por aparelho (completo, leve, estático) e abertura com contador. Abaixo do hero: serviços, antes e depois, processo, demo de vitrificação, pacotes, números, dúvidas, orçamento pelo WhatsApp e rodapé, com animações de descida. `npm test` (44 testes de lógica) e `tests-browser/` (Playwright: sequência, hero estático, movimento, orçamento) passam.
+Site demonstrativo publicado em [lustro-seven.vercel.app](https://lustro-seven.vercel.app/), a partir da branch `main` do [repositório LUSTRO](https://github.com/Defalt004/LUSTRO). Next 16 (Pages Router, exportação estática) + React Three Fiber. O hero tem a BMW M4 (pasta `BMW/`, fora do Git) em cinco atos controlados pela rolagem (sujo → abre → explode com esqueleto → faixa de limpeza → monta limpo), três níveis por aparelho (completo, leve, estático) e abertura com contador. Abaixo do hero: serviços, antes e depois, processo, demo de vitrificação, pacotes, números, dúvidas, orçamento pelo WhatsApp e rodapé, com animações de descida. `npm test` (44 testes de lógica) e `tests-browser/` (Playwright: sequência, hero estático, movimento, orçamento) passam.
 
-**Pendências para o usuário decidir antes de publicar:**
+**Pendências em aberto:**
 1. **Licença do modelo da BMW: CC-BY-NC-4.0 (uso não comercial).** O design exigia CC-BY ou CC0. Confirmar se um portfólio que divulga serviços conta como uso comercial; se sim, trocar o GLB (a tabela `src/car/explode.config.js` e `scripts/split-model.mjs` ajudam a adaptar outro modelo).
 2. **Número do WhatsApp real** em `src/content.js` (`whatsappNumber` é placeholder `5500000000000`).
 3. **Indexação:** não há `noindex` (como no design). Confirmar que o usuário quer o site fictício no Google.
 4. **Celular real:** a emulação não mede a GPU de verdade; abrir a prévia em um aparelho e conferir fluidez.
 5. **Bug conhecido, não resolvido:** se o contexto WebGL cair no meio da sequência (rolagem dentro do hero), a página troca para os quadros estáticos mas a posição de rolagem nem sempre é ajustada (a pessoa pode ficar abaixo dos quadros). O teste `tests-browser/test_review_fixes.py` (caso "I2: ... ato 4") falha por isso. Não depende do Lenis nem do ScrollTrigger sozinhos; o ajuste em `onLost` (`src/Lustro.jsx`) funcionou em medições avulsas e falhou no teste. Caso raro, sem erro nem tela preta.
-6. Cartão no Notion (adiado a pedido do usuário) e publicação (GitHub + Vercel) só quando pedir.
+6. Cartão no Notion adiado a pedido do usuário.
 
 Comandos: `npm run build`; reiniciar `npm start` (porta 4179) depois de cada build. Testes de navegador: `python -P tests-browser/test_<nome>.py` (Playwright instalado no site do usuário do Python, por isso `-P` e não `-I`). Para forçar o nível: `?tier=completo|leve|estatico`. Para regerar `public/frames/*` e `public/share.jpg`: `python -P scripts/capture-frames.py` com o servidor no ar.
 
@@ -53,3 +53,12 @@ Comandos: `npm run build`; reiniciar `npm start` (porta 4179) depois de cada bui
 - **Erro:** `NEXT_NO_ROUTES_MANIFEST: dist/routes-manifest.json couldn't be found`. Causa: o `vercel.json` tinha `"framework": "nextjs"`, e o preset Next espera o manifesto de rotas, que a exportação estática (`output: 'export'`, `distDir: 'dist'`) não gera. O Confete publica porque não força o preset.
 - **Correção:** `vercel.json` com `"framework": null`, `"buildCommand": "npm run build"` e `"outputDirectory": "dist"` (deploy estático). `engines.node` de `>=22` para `22.x`, para a Vercel não subir de major sozinha (aviso do log).
 - **Verificado:** `rm -rf dist .next && npm run build` compila e exporta; `dist/` sem manifesto, como o do Confete. **Não verificado:** o deploy em si, que só se confirma com um novo push; abrir o endereço público e conferir cabeçalhos antes de declarar publicado.
+
+## 22/11/2026 — Sincronização do GitHub e da Vercel
+
+- **Objetivo:** atualizar `main` e publicar o site de portfólio no projeto `lustro`.
+- **Decisão:** usar o domínio público atual no canonical, no Open Graph, na imagem de compartilhamento, no `robots.txt` e no `sitemap.xml`. Os endereços automáticos de deploy podem exigir login na Vercel.
+- **Configuração conferida:** o painel usa **Other** e Node.js 22.x. A exportação estática sai em `dist/`. O commit antigo `646b2e1` continua no histórico de falhas. Se precisar republicar, escolha um deploy da `main` com a configuração estática do commit `8b39404` ou posterior.
+- **Verificação da versão anterior:** a página inicial abriu no domínio público, o 3D renderizou e as perguntas frequentes responderam aos cliques. A pasta local tinha 84 arquivos rastreados e estava sincronizada antes desta publicação.
+- **Arquivos:** `pages/index.jsx`, `public/robots.txt`, `public/sitemap.xml`, `README.md`, `CLAUDE.md`, `CONTINUIDADE.md` e `docs/seguranca-site04.md`.
+- **Referências:** [guia de Mayk Brito](https://maykbrito.dev/blog/seguran-a-para-vibe-code-apps-guia-completo/), `../SEGURANCA-WEB.md` e [configuração da Vercel](https://vercel.com/docs/project-configuration/vercel-json). O site usa hospedagem estática e os controles para autenticação, upload, pagamentos e banco de dados ficam fora desse fluxo.

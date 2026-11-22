@@ -8,7 +8,11 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const types = {
   '.css': 'text/css; charset=utf-8',
+  '.glb': 'model/gltf-binary',
+  '.hdr': 'application/octet-stream',
   '.html': 'text/html; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -40,10 +44,12 @@ async function loadDirectory(folder = '', prefix = '/') {
           .map(match => "'sha256-" + createHash('sha256').update(match[2]).digest('base64') + "'");
         record.csp = [
           "default-src 'self'",
-          ["script-src 'self'", ...new Set(scriptHashes)].join(' '),
+          ["script-src 'self' 'wasm-unsafe-eval'", ...new Set(scriptHashes)].join(' '),
           "script-src-attr 'none'",
           "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data:",
+          "img-src 'self' data: blob:",
+          "worker-src 'self' blob:",
+          "connect-src 'self' blob: data:",
           "base-uri 'none'",
           "object-src 'none'",
           "frame-ancestors 'none'",

@@ -16,7 +16,7 @@ export default function Sweep({ progressRef, tier = 'completo' }) {
   );
   const positions = useMemo(() => new Float32Array(COUNT * 3), []);
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const { sweep } = actState(progressRef?.current ?? 0);
     const active = sweep > 0 && sweep < 1;
     const z = sweepLine(sweep);
@@ -27,7 +27,7 @@ export default function Sweep({ progressRef, tier = 'completo' }) {
     if (points.current) {
       points.current.visible = active && tier === 'completo';
       if (points.current.visible) {
-        const t = clock.elapsedTime;
+        const t = sweep * 3;
         for (let i = 0; i < COUNT; i += 1) {
           const [x, y, behind, phase] = seeds[i];
           positions[i * 3] = x;

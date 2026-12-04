@@ -13,6 +13,7 @@ export default function Header() {
   const [pronto, setPronto] = useState(false);
   const cab = useRef(null);
   const barra = useRef(null);
+  const toggle = useRef(null);
 
   useEffect(() => setPronto(true), []);
 
@@ -53,7 +54,10 @@ export default function Header() {
   useEffect(() => {
     if (!aberto) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') setAberto(false);
+      if (e.key === 'Escape') {
+        setAberto(false);
+        toggle.current?.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -74,6 +78,7 @@ export default function Header() {
       </div>
       <div className="container cab-linha">
         <a className="cab-logo" href="#inicio" onClick={fechar}>
+          <span className="cab-selo" aria-hidden="true" />
           LUSTRO
         </a>
         <nav id="cab-menu" className="cab-nav" aria-label="Principal">
@@ -91,6 +96,7 @@ export default function Header() {
           Orçamento
         </a>
         <button
+          ref={toggle}
           type="button"
           className="cab-toggle"
           aria-expanded={aberto}

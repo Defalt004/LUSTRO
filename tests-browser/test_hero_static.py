@@ -52,7 +52,8 @@ def test_movimento_reduzido(browser):
 def test_sem_webgl(browser_sem_gl):
     context, page, errors = novo(browser_sem_gl)
     page.goto(URL, wait_until="networkidle")
-    page.wait_for_timeout(1500)
+    page.get_by_role("link", name="Ver transformação").click()
+    page.wait_for_function("() => [...document.querySelectorAll('[data-hero-static] img')].filter(i => i.naturalWidth).length === 3")
     e = estado(page)
     check("sem WebGL: sem canvas", e["canvas"] == 0, str(e))
     check("sem WebGL: hero estático com 3 quadros carregados", e["estatico"] == 1 and e["carregadas"] == 3, str(e))

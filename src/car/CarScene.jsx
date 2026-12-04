@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Environment, MeshReflectorMaterial, useGLTF } from '@react-three/drei';
 import { actState } from '../lib/acts';
@@ -12,11 +12,33 @@ import Sweep from './Sweep';
 export const MODEL_URL = '/models/car.glb';
 export const HDR_URL = '/hdr/studio.hdr';
 
+function preparePaint(scene) {
+  const paint = new Set();
+  scene.traverse((object) => {
+    if (!object.isMesh) return;
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of materials) {
+      if (material.name === 'Material_692') paint.add(material);
+    }
+  });
+  for (const material of paint) {
+    material.color.set('#b62932');
+    material.metalness = 0.64;
+    material.roughness = 0.21;
+    material.clearcoat = 0.88;
+    material.clearcoatRoughness = 0.14;
+    material.clearcoatRoughnessMap = null;
+  }
+}
+
 function Car({ progressRef, onModel }) {
   // Draco desligado: o GLB usa Meshopt (já ligado por padrão no drei).
   const { scene } = useGLTF(MODEL_URL, false);
   // A sujeira guarda posições de repouso: precisa nascer antes de o rig mover qualquer peça.
-  const dirt = useMemo(() => createDirt(scene), [scene]);
+  const dirt = useMemo(() => {
+    preparePaint(scene);
+    return createDirt(scene);
+  }, [scene]);
   const rig = useMemo(() => createRig(scene), [scene]);
   const last = useRef(-1);
   useEffect(() => {
@@ -62,9 +84,10 @@ function Lights({ progressRef }) {
   });
   return (
     <>
-      <ambientLight intensity={0.15} />
+      <ambientLight intensity={0.22} />
       <spotLight ref={spot} position={[-6, 2.2, 3]} angle={0.6} penumbra={1} intensity={80} color="#e10600" />
-      <directionalLight position={[4, 6, 3]} intensity={0.6} color="#ffffff" />
+      <directionalLight position={[4, 6, 3]} intensity={1.2} color="#fff2e9" />
+      <directionalLight position={[-3, 4, -5]} intensity={0.7} color="#c8ddff" />
     </>
   );
 }
@@ -85,15 +108,25 @@ function Floor({ tier }) {
           mirror={0.35}
         />
       ) : (
-        <meshStandardMaterial color="#0a0a0a" roughness={0.6} metalness={0.4} />
+        <meshStandardMaterial color="#121419" roughness={0.86} metalness={0.12} envMapIntensity={0.26} />
       )}
     </mesh>
   );
 }
 
 // Mede os fps dos 2 primeiros segundos e avisa o nível uma vez; avisa que há um quadro pronto.
-function Probe({ onReady, onFps }) {
+function Probe({ onReady, onFps, updateFrame, visible }) {
   const state = useRef({ frames: 0, start: 0, ready: false, reported: false });
+  const invalidate = useThree((canvas) => canvas.invalidate);
+  useEffect(() => {
+    if (!visible || !updateFrame) return undefined;
+    updateFrame.current = invalidate;
+    invalidate();
+    return () => {
+      if (updateFrame.current === invalidate) updateFrame.current = null;
+    };
+  }, [invalidate, updateFrame, visible]);
+
   useFrame(({ clock }) => {
     const s = state.current;
     if (!s.ready) {
@@ -101,17 +134,20 @@ function Probe({ onReady, onFps }) {
       s.start = clock.elapsedTime;
       onReady?.();
     }
+    if (!onFps || !visible || s.reported) return;
     s.frames += 1;
     const elapsed = clock.elapsedTime - s.start;
     if (!s.reported && elapsed >= 2) {
       s.reported = true;
       onFps?.(s.frames / elapsed);
+    } else {
+      invalidate();
     }
   });
   return null;
 }
 
-export default function CarScene({ progressRef, tier = 'completo', onReady, onFps, onModel, onLost }) {
+export default function CarScene({ progressRef, updateFrame, tier = 'completo', onReady, onFps, onModel, onLost }) {
   const wrapper = useRef(null);
   const [visible, setVisible] = useState(true);
 
@@ -130,7 +166,7 @@ export default function CarScene({ progressRef, tier = 'completo', onReady, onFp
   return (
     <div ref={wrapper} style={{ position: 'absolute', inset: 0 }} data-car-scene>
       <Canvas
-        frameloop={visible ? 'always' : 'never'}
+        frameloop={visible ? 'demand' : 'never'}
         dpr={dpr}
         camera={{ position: [5.5, 1.7, 6.8], fov: 35, near: 0.1, far: 80 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
@@ -145,10 +181,10 @@ export default function CarScene({ progressRef, tier = 'completo', onReady, onFp
         <fog attach="fog" args={['#0a0a0a', 9, 24]} />
         <Lights progressRef={progressRef} />
         <Suspense fallback={null}>
-          <Environment files={HDR_URL} environmentIntensity={0.5} />
+          <Environment files={HDR_URL} environmentIntensity={0.78} />
           <Car progressRef={progressRef} onModel={onModel} />
           <CameraRig progressRef={progressRef} />
-          <Probe onReady={onReady} onFps={onFps} />
+          <Probe onReady={onReady} onFps={onFps} updateFrame={updateFrame} visible={visible} />
         </Suspense>
         <Sweep progressRef={progressRef} tier={tier} />
         <Floor tier={tier} />

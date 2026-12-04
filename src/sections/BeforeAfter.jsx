@@ -5,6 +5,7 @@ const clamp = (n) => Math.min(100, Math.max(0, n));
 export default function BeforeAfter({ before, after, alt = 'Carro antes e depois da lavagem' }) {
   const box = useRef(null);
   const dragging = useRef(false);
+  const touchStart = useRef(null);
   const [pos, setPos] = useState(50);
   const [failed, setFailed] = useState({ before: false, after: false });
 
@@ -16,19 +17,28 @@ export default function BeforeAfter({ before, after, alt = 'Carro antes e depois
 
   const onPointerDown = (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === 'touch') touchStart.current = { x: e.clientX, y: e.clientY };
     dragging.current = true;
     try {
       box.current.setPointerCapture(e.pointerId);
     } catch {
       /* captura indisponível: o arraste continua enquanto o ponteiro estiver sobre o contêiner */
     }
-    fromPointer(e);
+    if (!touchStart.current) fromPointer(e);
   };
   const onPointerMove = (e) => {
-    if (dragging.current) fromPointer(e);
+    if (!dragging.current) return;
+    if (touchStart.current) {
+      const dx = Math.abs(e.clientX - touchStart.current.x);
+      const dy = Math.abs(e.clientY - touchStart.current.y);
+      if (dx < 8 || dx <= dy) return;
+      touchStart.current = null;
+    }
+    fromPointer(e);
   };
   const endDrag = (e) => {
     dragging.current = false;
+    touchStart.current = null;
     try {
       box.current.releasePointerCapture(e.pointerId);
     } catch {
@@ -64,18 +74,18 @@ export default function BeforeAfter({ before, after, alt = 'Carro antes e depois
         {failed.after || !after ? (
           <div className="ba__fallback ba__fallback--after" role="img" aria-label={alt} />
         ) : (
-          <img src={after} alt={alt} draggable="false" onError={fail('after')} />
+          <img src={after} alt={alt} loading="lazy" draggable="false" onError={fail('after')} />
         )}
-        <span className="ba__tag ba__tag--after">Saiu assim</span>
+        <span className="ba__tag ba__tag--after">Depois</span>
       </div>
 
       <div className="ba__layer ba__layer--before" aria-hidden="true">
         {failed.before || !before ? (
           <div className="ba__fallback ba__fallback--before" />
         ) : (
-          <img src={before} alt="" draggable="false" onError={fail('before')} />
+          <img src={before} alt="" loading="lazy" draggable="false" onError={fail('before')} />
         )}
-        <span className="ba__tag ba__tag--before">Chegou assim</span>
+        <span className="ba__tag ba__tag--before">Antes</span>
       </div>
 
       <div className="ba__line" aria-hidden="true" />

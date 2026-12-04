@@ -5,13 +5,11 @@ export default function Process() {
     <section id="processo" className="secao processo" aria-labelledby="processo-titulo">
       <div className="container processo-grade">
         <div className="secao-cabeca">
-          <p className="secao-etiqueta" data-reveal>02 / Processo</p>
           <h2 id="processo-titulo" className="secao-titulo" data-reveal>
-            Cinco etapas, sempre na mesma ordem
+            Como cuidamos do seu carro
           </h2>
           <p className="processo-nota" data-reveal>
-            Pular uma etapa é o jeito mais rápido de estragar a seguinte. Por isso a ordem não muda,
-            seja numa lavagem ou num PPF.
+            Primeiro avaliamos a pintura sob luz de inspeção. A partir daí, definimos com você o que vale corrigir e como proteger.
           </p>
         </div>
         <ol className="processo-lista" data-processo-linha>

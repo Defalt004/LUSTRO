@@ -1,19 +1,19 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ACTS, actState } from '../lib/acts';
 import { scrollToImmediate } from '../lib/motion';
+import { MOBILE_HERO_QUERY } from '../lib/useTier';
+import MobileSequence, { MOBILE_POSTER } from './MobileSequence';
 
 const CarScene = dynamic(() => import('../car/CarScene'), { ssr: false });
 
 export const FRAMES = {
-  sujo: '/frames/sujo.webp',
-  explodido: '/frames/explodido.webp',
-  limpo: '/frames/limpo.webp',
+  sujo: '/frames/metalico/sujo.webp',
+  explodido: '/frames/metalico/explodido.webp',
+  limpo: '/frames/metalico/limpo.webp',
 };
 
-const TITLE = 'LUSTRO — o carro volta como saiu da fábrica';
+const TITLE = 'A transformação';
 
 // Versão sem WebGL ou com movimento reduzido: três quadros da própria cena, sem trava de rolagem.
 function StaticHero() {
@@ -27,20 +27,20 @@ function StaticHero() {
     { src: FRAMES.limpo, legenda: ACTS[4].legend, alt: 'O carro montado de novo, limpo e brilhando' },
   ];
   return (
-    <section className="hero-static" id="inicio" data-hero-static>
-      <h1 className="hero-title" data-visible="true">
+    <section className="hero-static" id="experiencia" aria-labelledby="experiencia-titulo" data-hero-static>
+      <h2 className="hero-title" id="experiencia-titulo" data-visible="true">
         {TITLE}
-      </h1>
+      </h2>
       <ol className="hero-static-frames">
         {quadros.map((q) => (
           <li key={q.src}>
-            <img src={q.src} alt={q.alt} width="1280" height="720" loading="eager" />
+            <img src={q.src} alt={q.alt} width="1280" height="720" />
             <p>{q.legenda}</p>
           </li>
         ))}
       </ol>
       <a className="hero-cta" href="#orcamento">
-        Quero o meu assim
+        Pedir orçamento
       </a>
     </section>
   );
@@ -50,32 +50,41 @@ function StaticHero() {
 function PinnedHero({ tier, onReady, onFps, onLost }) {
   const section = useRef(null);
   const progressRef = useRef(0);
+  const updateFrame = useRef(null);
+  const scrollRange = useRef(null);
+  const actRef = useRef(0);
   const [act, setAct] = useState(1);
   const [ready, setReady] = useState(false);
+  const sequence = tier === 'sequencia';
+  const webgl = Boolean(tier && !sequence);
 
   // Aquece o cache com os quadros estáticos: se o WebGL cair, a troca para eles é imediata.
   useEffect(() => {
+    if (!webgl) return;
     [FRAMES.explodido, FRAMES.limpo].forEach((src) => {
       const image = new Image();
       image.src = src;
     });
-  }, []);
+  }, [webgl]);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const trigger = ScrollTrigger.create({
-      trigger: section.current,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: true,
-      onUpdate: (self) => {
-        progressRef.current = self.progress;
-        const current = actState(self.progress).act;
+    const el = section.current;
+    const sync = () => {
+      const start = el.offsetTop;
+      const distance = Math.max(1, el.offsetHeight - el.firstElementChild.offsetHeight);
+      scrollRange.current = { start, distance };
+      const progress = Math.min(1, Math.max(0, (window.scrollY - start) / distance));
+      const previous = progressRef.current;
+      progressRef.current = progress;
+      const current = actState(progress).act;
+      if (actRef.current !== current) {
+        actRef.current = current;
         document.body.dataset.act = String(current);
         setAct(current);
-      },
-    });
-    document.body.dataset.act = '1';
+      }
+      if (previous !== progress) updateFrame.current?.();
+    };
+    sync();
     // Girar ou redimensionar a largura muda a altura da seção. Se a pessoa está DENTRO do hero,
     // guarda a posição proporcional do início da rajada e volta a ela depois que o layout assenta.
     // Fora do hero (teclado do celular, barra de endereço, janela redimensionada lendo outra seção)
@@ -84,40 +93,41 @@ function PinnedHero({ tier, onReady, onFps, onLost }) {
     let snapshot = null;
     let lastWidth = window.innerWidth;
     const onResize = () => {
-      if (pending === null) {
-        // O progresso guardado vem do layout antigo (o evento de resize chega depois do novo).
-        const el = section.current;
+      if (snapshot === null && window.innerWidth !== lastWidth) {
+        // Preserva o progresso calculado antes da mudança de largura.
         const progress = progressRef.current;
-        const inside = el && progress > 0 && progress < 1 && window.scrollY <= el.offsetTop + el.offsetHeight;
-        snapshot = inside ? progress : null;
+        snapshot = progress > 0 && progress < 1 ? progress : null;
       }
       clearTimeout(pending);
       pending = setTimeout(() => {
         pending = null;
-        const el = section.current;
-        if (!el) return;
-        const widthChanged = window.innerWidth !== lastWidth;
         lastWidth = window.innerWidth;
-        ScrollTrigger.refresh();
-        if (snapshot === null || !widthChanged) return;
-        const distance = el.offsetHeight - window.innerHeight;
-        scrollToImmediate(el.offsetTop + snapshot * distance);
+        sync();
+        if (snapshot === null) return;
+        const { start, distance } = scrollRange.current;
+        scrollToImmediate(start + snapshot * distance);
+        snapshot = null;
       }, 350);
     };
     window.addEventListener('orientationchange', onResize);
     window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', sync, { passive: true });
     return () => {
       clearTimeout(pending);
-      trigger.kill();
+      scrollRange.current = null;
       window.removeEventListener('orientationchange', onResize);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', sync);
     };
-  }, []);
+  }, [tier]);
 
   const goTo = (target) => {
-    const el = section.current;
-    const distance = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.offsetTop + ACTS[target - 1].from * distance + 2, behavior: 'smooth' });
+    const range = scrollRange.current;
+    if (!range) return;
+    const { start, distance } = range;
+    const segment = ACTS[target - 1];
+    const progress = target === 5 ? 1 : target === 1 ? 0 : (segment.from + segment.to) / 2;
+    scrollToImmediate(start + progress * distance);
   };
 
   const handleReady = () => {
@@ -126,26 +136,30 @@ function PinnedHero({ tier, onReady, onFps, onLost }) {
   };
 
   return (
-    <section ref={section} className="hero" id="inicio" data-hero>
+    <section ref={section} className="hero" id="experiencia" aria-labelledby="experiencia-titulo" data-hero data-variant={sequence ? 'sequencia' : tier ? '3d' : 'pendente'}>
       <div className="hero-stick">
-        <img className="hero-poster" src={FRAMES.sujo} alt="" data-ready={ready ? '' : undefined} />
-        {tier && (
-          <CarScene progressRef={progressRef} tier={tier} onReady={handleReady} onFps={onFps} onLost={onLost} />
+        <picture>
+          {!tier && <source media={MOBILE_HERO_QUERY} srcSet={MOBILE_POSTER} />}
+          <img className="hero-poster" src={sequence ? MOBILE_POSTER : FRAMES.sujo} alt="" loading="lazy" data-ready={ready ? '' : undefined} />
+        </picture>
+        {sequence && <MobileSequence progressRef={progressRef} updateFrame={updateFrame} />}
+        {webgl && (
+          <CarScene progressRef={progressRef} updateFrame={updateFrame} tier={tier} onReady={handleReady} onFps={onFps} onLost={onLost} />
         )}
         <div className="hero-ui">
-          <h1 className="hero-title" data-visible={act === 1 ? 'true' : 'false'}>
+          <h2 className="hero-title" id="experiencia-titulo" data-visible={act === 1 ? 'true' : 'false'}>
             {TITLE}
-          </h1>
-          <p className="hero-legend" key={act} aria-live="polite">
+          </h2>
+          <p className="hero-legend" aria-live="polite">
             {ACTS[act - 1].legend}
           </p>
           {act === 1 && <p className="hero-hint">Role para começar</p>}
-          {!ready && tier && <p className="hero-loading">Carregando o carro…</p>}
+          {act !== 5 && <a className="hero-skip" href="#servicos">Ver serviços</a>}
+          {!ready && webgl && <p className="hero-loading">Carregando o carro…</p>}
           {act === 5 && (
             <div className="hero-final">
-              <p className="hero-brand">LUSTRO</p>
               <a className="hero-cta" href="#orcamento">
-                Quero o meu assim
+                Pedir orçamento
               </a>
             </div>
           )}
@@ -154,6 +168,7 @@ function PinnedHero({ tier, onReady, onFps, onLost }) {
               <li key={item.id}>
                 <button
                   type="button"
+                  aria-label={item.legend}
                   aria-current={item.id === act ? 'step' : undefined}
                   onClick={() => goTo(item.id)}
                 >

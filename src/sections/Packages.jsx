@@ -4,12 +4,11 @@ const brl = (n) => n.toLocaleString('pt-BR');
 
 export default function Packages() {
   return (
-    <section id="pacotes" className="secao secao-grade pacotes" aria-labelledby="pacotes-titulo">
+    <section id="pacotes" className="secao pacotes" aria-labelledby="pacotes-titulo">
       <div className="container">
         <div className="secao-cabeca">
-          <p className="secao-etiqueta" data-reveal>03 / Pacotes</p>
           <h2 id="pacotes-titulo" className="secao-titulo" data-reveal>
-            Três pacotes, preço de partida
+            Pacotes de cuidado
           </h2>
           <p className="pacotes-nota" data-reveal>
             O valor final depende do tamanho do carro e do estado da pintura. Valores fictícios, de
@@ -23,7 +22,6 @@ export default function Packages() {
               className={p.destaque ? 'pacote pacote-destaque' : 'pacote'}
               data-reveal
             >
-              {p.destaque && <span className="pacote-selo">Mais pedido</span>}
               <h3 className="pacote-nome">{p.nome}</h3>
               <p className="pacote-resumo">{p.resumo}</p>
               <p className="pacote-preco">

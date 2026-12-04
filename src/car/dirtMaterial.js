@@ -35,6 +35,7 @@ float fbm(vec3 p){ return 0.5 * vnoise(p) + 0.3 * vnoise(p * 2.3) + 0.2 * vnoise
 `;
 
 function patch(material) {
+  const paint = material.name === 'Material_692';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uSweepZ = uniforms.uSweepZ;
     shader.vertexShader = shader.vertexShader
@@ -46,10 +47,12 @@ function patch(material) {
         '#include <color_fragment>',
         `#include <color_fragment>
         float lowness = clamp(1.0 - vRest.y / 1.3, 0.0, 1.0);
-        float grime = smoothstep(0.15, 0.55, fbm(vRest * 6.0) * 0.8 + 0.55 * lowness + 0.2);
+        float grime = ${paint
+          ? 'smoothstep(0.28, 0.69, fbm(vRest * 4.8) * 0.76 + lowness * 0.35)'
+          : 'smoothstep(0.15, 0.55, fbm(vRest * 6.0) * 0.8 + 0.55 * lowness + 0.2)'};
         float dirtySide = 1.0 - smoothstep(uSweepZ - 0.12, uSweepZ + 0.12, vWorldPos.z);
         float dirty = clamp(grime * dirtySide, 0.0, 1.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.075, 0.055, 0.04), dirty * 0.92);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.038, 0.027, 0.021), dirty * ${paint ? '0.68' : '0.92'});`,
       )
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.95, dirty);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= (1.0 - dirty);')
@@ -69,7 +72,7 @@ function patch(material) {
     material.clearcoatRoughnessMap = null;
     material.clearcoatRoughness = 0.03;
   }
-  material.customProgramCacheKey = () => 'lustro-dirt';
+  material.customProgramCacheKey = () => `lustro-dirt-${paint ? 'paint' : 'trim'}`;
   material.needsUpdate = true;
 }
 

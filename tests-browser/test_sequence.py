@@ -27,7 +27,7 @@ def scroll_to_progress(page, p):
     page.evaluate(
         """(p) => {
           const hero = document.querySelector('[data-hero]');
-          const distance = hero.offsetHeight - window.innerHeight;
+          const distance = hero.offsetHeight - hero.firstElementChild.offsetHeight;
           window.scrollTo(0, hero.offsetTop + p * distance);
         }""",
         p,
@@ -41,7 +41,9 @@ def run(browser, label, width, height, touch):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(URL, wait_until="networkidle")
-    page.wait_for_timeout(1500)
+    page.get_by_role("link", name="Ver transformação").click()
+    page.locator(".hero-poster[data-ready]").wait_for(state="attached", timeout=30000)
+    page.wait_for_function("() => document.body.dataset.act === '1'")
 
     check(f"{label}: começa no ato 1", act(page) == "1", act(page))
     scroll_to_progress(page, 0.7)
@@ -54,9 +56,44 @@ def run(browser, label, width, height, touch):
     scroll_to_progress(page, 0.4)
     before = act(page, "3")
     page.set_viewport_size({"width": height, "height": width})
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(700)
     check(f"{label}: girar o aparelho mantém o ato", act(page, before) == before, f"{before} -> {act(page)}")
     check(f"{label}: sem erro de página", not errors, str(errors))
+    context.close()
+
+
+def test_mobile_sequence(browser, context_options):
+    context = browser.new_context(**context_options)
+    page = context.new_page()
+    requests = []
+    errors = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(URL.split("?")[0], wait_until="domcontentloaded")
+    check("abertura móvel: sem folhas de quadros antes de abrir a transformação",
+          not any('/mobile-v2/quadros-' in url for url in requests))
+    page.get_by_role("link", name="Ver transformação").click()
+    selector = '[data-variant="sequencia"]'
+    page.locator(f'{selector} canvas[data-frame="0"]').wait_for()
+    height = page.locator(selector).evaluate("el => el.offsetHeight / innerHeight")
+    check("sequência móvel: abertura com aproximadamente 2,5 telas", 2.3 < height < 2.7)
+    check("sequência móvel: sem cortina de abertura", page.locator('[data-intro]').count() == 0)
+
+    page.locator(f'{selector} .hero-acts button').nth(2).click()
+    check("sequência móvel: botão abre o ato 3", act(page, "3") == "3")
+    page.locator(f'{selector} .hero-acts button').last.click()
+    page.locator(f'{selector} canvas[data-frame="79"]').wait_for()
+    check("sequência móvel: último quadro mostra o orçamento", page.locator(f'{selector} .hero-cta').is_visible())
+
+    page.locator(f'{selector} .hero-acts button').first.click()
+    page.locator(f'{selector} canvas[data-frame="0"]').wait_for()
+    check("sequência móvel: volta ao primeiro quadro", act(page, "1") == "1")
+    page.locator(f'{selector} .hero-skip').click()
+    page.wait_for_function("() => document.querySelector('#servicos').getBoundingClientRect().top < innerHeight")
+    check("sequência móvel: abre os serviços", page.evaluate("location.hash") == "#servicos")
+    check("sequência móvel: sem modelo, HDR ou cena WebGL", not any('/models/' in url or '/hdr/' in url for url in requests)
+          and page.locator('[data-car-scene]').count() == 0)
+    check("sequência móvel: sem erro de página", not errors, str(errors))
     context.close()
 
 
@@ -64,6 +101,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=ARGS)
     run(browser, "1440px", 1440, 900, False)
     run(browser, "390px toque", 390, 844, True)
+    test_mobile_sequence(browser, p.devices["Pixel 7"])
     browser.close()
 
 sys.exit(1 if failures else 0)

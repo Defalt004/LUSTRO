@@ -1,6 +1,7 @@
 import { reduceMotion } from './motion';
 
 export const TIERS = ['completo', 'leve', 'estatico'];
+export const MOBILE_HERO_QUERY = '(max-width: 767px), (max-width: 1024px) and (pointer: coarse)';
 
 function hasWebgl() {
   try {

@@ -8,9 +8,8 @@ export default function Faq() {
     <section id="duvidas" className="secao duvidas" aria-labelledby="duvidas-titulo">
       <div className="container duvidas-grade">
         <div className="secao-cabeca">
-          <p className="secao-etiqueta" data-reveal>04 / Dúvidas</p>
           <h2 id="duvidas-titulo" className="secao-titulo" data-reveal>
-            O que todo mundo pergunta antes
+            Dúvidas frequentes
           </h2>
         </div>
         <ul className="duvidas-lista">

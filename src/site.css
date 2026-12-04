@@ -268,3 +268,128 @@ body {
     text-align: center;
   }
 }
+
+@media (max-width: 767px), (max-width: 1024px) and (pointer: coarse) {
+  .hero[data-variant='pendente'] {
+    height: 250vh;
+    height: 250svh;
+  }
+
+  .hero[data-variant='pendente'] .hero-poster {
+    inset: 47% auto auto 50%;
+    width: min(100%, 108svh, 720px);
+    height: auto;
+    transform: translate(-50%, -50%);
+    mask-image: linear-gradient(#000 72%, transparent);
+  }
+}
+
+.hero[data-variant='sequencia'] {
+  --hero-edge: clamp(20px, 6vw, 44px);
+  --hero-base: max(24px, env(safe-area-inset-bottom));
+  height: 250vh;
+  height: 250svh;
+}
+
+.hero[data-variant='sequencia'] .hero-poster,
+.hero-sequence {
+  position: absolute;
+  inset: 47% auto auto 50%;
+  width: min(100%, 108svh, 720px);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  transform: translate(-50%, -50%);
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+
+.hero-sequence:not([data-frame]) {
+  visibility: hidden;
+}
+
+.hero[data-variant='sequencia'] .hero-title {
+  top: clamp(82px, 14svh, 132px);
+  left: var(--hero-edge);
+  max-width: 14ch;
+  font-size: clamp(1.7rem, 7vw, 3rem);
+}
+
+.hero[data-variant='sequencia'] .hero-legend {
+  left: var(--hero-edge);
+  bottom: calc(var(--hero-base) + 118px);
+  max-width: min(14ch, calc(100% - 2 * var(--hero-edge)));
+  font-size: clamp(1.8rem, 7.4vw, 3.2rem);
+}
+
+.hero[data-variant='sequencia'] :is(.hero-acts, .hero-final) {
+  left: var(--hero-edge);
+  right: var(--hero-edge);
+  pointer-events: none;
+}
+
+.hero[data-variant='sequencia'] .hero-acts {
+  top: auto;
+  bottom: calc(var(--hero-base) + 60px);
+  grid-template-columns: repeat(5, 44px);
+  gap: clamp(4px, 2vw, 10px);
+  transform: none;
+}
+
+.hero[data-variant='sequencia'] .hero-acts button {
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+}
+
+.hero[data-variant='sequencia'] .hero-final {
+  bottom: var(--hero-base);
+  justify-items: start;
+}
+
+.hero[data-variant='sequencia'] .hero-final a {
+  padding: 11px 18px;
+  pointer-events: auto;
+}
+
+.hero[data-variant='sequencia'] .hero-hint,
+.hero-skip {
+  bottom: var(--hero-base);
+  margin: 0;
+}
+
+.hero[data-variant='sequencia'] .hero-hint {
+  left: var(--hero-edge);
+  transform: none;
+  letter-spacing: 0.1em;
+}
+
+.hero-skip {
+  position: absolute;
+  right: var(--hero-edge);
+  min-height: 44px;
+  margin-bottom: -14px;
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  font-size: 0.85rem;
+  text-underline-offset: 4px;
+  pointer-events: auto;
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero[data-variant='sequencia'] .hero-title {
+    top: 16%;
+    font-size: clamp(1.4rem, 4.5vw, 2.2rem);
+  }
+
+  .hero[data-variant='sequencia'] :is(.hero-poster, .hero-sequence) {
+    left: 66%;
+    width: min(68%, 108svh, 720px);
+    mask-image: linear-gradient(to right, transparent, #000 9% 91%, transparent), linear-gradient(#000 72%, transparent);
+    mask-composite: intersect;
+  }
+
+  .hero[data-variant='sequencia'] .hero-legend {
+    max-width: 12ch;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+  }
+}

@@ -16,7 +16,7 @@ export default function Home() {
         <title>{title}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description} />
-        <meta name="theme-color" content="#0a0a0a" />
+        <meta name="theme-color" content="#121316" />
         <link rel="canonical" href={`${siteUrl}/`} />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="pt_BR" />

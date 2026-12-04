@@ -4,6 +4,8 @@ export default function Document() {
   return (
     <Html lang="pt-BR">
       <Head>
+        {/* Sem favicon próprio: o ícone vazio evita o pedido a /favicon.ico (404 no console). */}
+        <link rel="icon" href="data:," />
         {/* Sem JavaScript a seção travada não anima: vira uma tela só, sem controles inúteis. */}
         <noscript>
           <style

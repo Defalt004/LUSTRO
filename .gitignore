@@ -11,3 +11,10 @@ BMW/
 *.pem
 *.key
 *.log
+
+# segurança: nunca versionar segredos, mapas de código nem artefatos internos
+!.env.example
+*.p12
+*.pfx
+.taste-skill/
+.vercel/

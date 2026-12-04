@@ -20,7 +20,7 @@
 
 O LUSTRO é o site de uma empresa **fictícia** de estética automotiva, feito para o portfólio. A ideia foi mostrar o serviço em vez de descrevê-lo: o visitante vê o carro sujo ficar limpo à medida que desce pela página.
 
-A sequência do topo tem cinco atos, todos controlados pela rolagem:
+A página abre com uma **capa comercial** em grafite, metal e vermelho: foto real da BMW M4 Competition, título e atalhos para o orçamento e para a transformação. Logo abaixo vem a transformação, em cinco atos controlados pela rolagem:
 
 | Ato | O que acontece |
 | --- | --- |
@@ -35,10 +35,15 @@ Abaixo do topo estão os serviços, os pacotes e o contato pelo WhatsApp.
 ## Destaques técnicos
 
 - **Estado puro da rolagem.** Em `src/lib/acts.js`, uma função transforma o progresso de 0 a 1 no estado de cada ato. O ScrollTrigger só entrega o progresso e a cena só desenha. Assim a animação é reversível, testável sem navegador e não quebra quando a pessoa pula de posição (âncora, tecla End ou recarregar a página).
-- **Três níveis por aparelho:** completo (3D em tempo real), leve (sequência de 80 quadros WebP no celular) e estático. Os quadros são capturados da própria cena por `scripts/capture-frames.py`. Para testar, use `?tier=completo`, `?tier=leve` ou `?tier=estatico`.
+- **Uma função de progresso, três saídas por aparelho:**
+  - **Desktop:** 3D em tempo real, que desenha sob demanda (`frameloop="demand"` com `invalidate()`, e `"never"` fora da tela) para não gastar bateria com a cena parada.
+  - **Celular** (até 767 px, ou até 1024 px com ponteiro de toque): Canvas 2D com 80 quadros WebP de 720 × 540 renderizados da própria cena, em 10 folhas de 8 (`public/frames/mobile-v2/`). Carrega a folha atual, antecipa as vizinhas e descarta as distantes; a capa e as prévias dos atos cobrem a espera da decodificação (`src/sections/MobileSequence.jsx`).
+  - **Estático:** poster e quadros fixos com `prefers-reduced-motion` ou sem WebGL.
+
+  Para forçar o nível nos testes, use `?tier=completo`, `?tier=leve` ou `?tier=estatico`.
 - **Peças e câmera como função do estado** (`src/car/rig.js`, `src/car/camera.js`) e a sujeira como shader (`dirtMaterial.js`).
-- **Acessibilidade:** com `prefers-reduced-motion`, a página usa a versão estática.
-- **Segurança:** exportação estática, CSP e cabeçalhos de proteção definidos em `vercel.json`.
+- **Antes e depois** com quadros da mesma cena, para manter enquadramento e luz comparáveis.
+- **Segurança:** exportação estática, CSP e cabeçalhos de proteção definidos em `vercel.json`. Os ativos com cache imutável (`/frames`, `/models`, `/hdr`, `/fonts`) mudam de caminho quando os bytes mudam (por isso `mobile-v2`).
 
 ## Como rodar
 
@@ -48,6 +53,16 @@ Requer Node 22.
 npm install
 npm run build     # gera o site estático em dist/
 npm start         # serve em http://127.0.0.1:4179/
+```
+
+### Com Docker
+
+O `Dockerfile` serve o `dist/` já compilado (Node 22 Alpine, usuário sem privilégios, porta 4179):
+
+```bash
+npm ci && npm run build
+docker build -t lustro-local .
+docker run --rm -p 127.0.0.1:4179:4179 lustro-local
 ```
 
 ## Como abrir no Windows
@@ -95,9 +110,10 @@ A branch `main` publica na Vercel a exportação estática de `dist/` (Node 22, 
 ## Créditos
 
 - Modelo 3D "2021 BMW M4 Competition", de Ricy, licença [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): [Sketchfab](https://sketchfab.com/3d-models/2021-bmw-m4-competition-d3f07b471d9f4a2c9a2acf79d88a3645). Usado aqui sem fins comerciais, como peça de portfólio.
+- Foto da capa: [BMW M4 (G82) Competition](https://commons.wikimedia.org/wiki/File:BMW_M4_(G82)_Competition_1X7A0305.jpg), por Alexander Migl, licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), com crédito visível na capa.
 - HDRI `studio_small_03`, [Poly Haven](https://polyhaven.com), CC0.
 - Fontes Barlow Condensed e Inter, SIL Open Font License.
 
 ## Licença
 
-O código está sob a [licença MIT](LICENSE). Modelo 3D, HDRI e fontes mantêm as licenças próprias indicadas acima. Empresa, preços e contatos são fictícios.
+O código está sob a [licença MIT](LICENSE). Modelo 3D, foto, HDRI e fontes mantêm as licenças próprias indicadas acima. Empresa, preços e contatos são fictícios.
